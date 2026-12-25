@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis Colores · Romina Venti</title>
+<meta name="description" content="App gratuita de colorimetría de Romina Venti: test de color, análisis del tono de piel con una foto y revisión de prendas con la cámara. Todo se procesa en el teléfono.">
+<!-- App instalable (PWA) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1E1715">
+<meta name="application-name" content="Mis Colores">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- iPhone / iPad -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Colores">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+@font-face{font-family:'Fraunces';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fraunces.woff2) format('woff2')}
+@font-face{font-family:'Fraunces';font-style:italic;font-weight:600;font-display:swap;src:url(fonts/fraunces-italic.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/instrument-sans.woff2) format('woff2')}
+</style>
+<style>
+:root{--ink:#2A1220;--mut:#6B5360;--pink:#E0206F;--soft:#FFE0EC;--bg:#FFF8F3;--card:#fff;--line:rgba(42,18,32,.12);--ok:#1F7A6B;--warn:#C27C1E;--no:#8E1C52;--serif:'Fraunces',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Instrument Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh;padding-bottom:84px}
+button,input{font:inherit}
+.top{position:sticky;top:0;z-index:5;background:#2A1220;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;display:flex;align-items:center;gap:10px}
+.top svg{width:34px;height:34px;flex:none}
+.top b{font-family:var(--serif);font-size:19px;font-weight:600}
+.top b i{color:#FF8FBF}
+.top span{margin-left:auto;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#FFC2DB}
+main{max-width:620px;margin:0 auto;padding:22px 18px}
+.view{display:none}.view.on{display:block;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--pink)}
+h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin-top:6px}
+h1 em,h2 em{font-style:italic;color:var(--pink)}
+h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.1;margin-top:4px}
+.lead{margin-top:10px;color:var(--mut)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 22px;font-weight:700;background:var(--pink);color:#fff;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.home-g{display:grid;gap:12px;margin-top:18px}
+.tile{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:16px;cursor:pointer;color:inherit}
+.tile:hover{border-color:var(--pink)}
+.tile .ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--ink)}.tile .ic svg{width:26px;height:26px}
+.tile b{display:block;font-size:17px}.tile small{color:var(--mut);font-size:14px}
+.res-mini{margin-top:16px;border-radius:20px;padding:16px;color:#fff;background:linear-gradient(140deg,#3B0D2A,#E0206F)}
+/* test */
+.bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;background:var(--pink);width:0;transition:width .3s}
+.qn{margin-top:14px;font-size:13px;font-weight:700;color:var(--mut)}
+.qt{font-family:var(--serif);font-size:22px;line-height:1.2;margin-top:4px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--ink);font-weight:600}
+.opts button:hover{border-color:var(--pink);background:#FFF3F8}
+/* foto */
+.drop{display:block;border:2px dashed #E2B8C8;border-radius:20px;padding:22px;text-align:center;background:#fff;cursor:pointer;margin-top:14px}
+.drop b{display:block;font-size:17px}.drop small{color:var(--mut)}
+.drop input{display:none}
+.cv{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;background:#000;touch-action:manipulation}
+.cv canvas{display:block;width:100%;height:auto;cursor:crosshair}
+.mk{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);pointer-events:none}
+.mk.w{border-style:dashed}
+.mk span{position:absolute;left:30px;top:2px;background:#fff;color:#2A1220;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.steps{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.steps button{flex:1;min-width:140px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+.steps button.on{border-color:var(--pink);background:#FFF3F8;color:var(--pink)}
+.hint{margin-top:10px;font-size:14px;color:var(--mut)}
+.sw{display:inline-block;width:46px;height:46px;border-radius:14px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);vertical-align:middle}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kv div{background:#FFF6F9;border-radius:14px;padding:12px}
+.kv b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.kv span{font-weight:700;font-size:17px}
+/* resultado */
+.hero{border-radius:24px;padding:22px;margin-top:16px}
+.hero h2{font-size:32px}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.pal div{min-height:78px;border-radius:14px;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;line-height:1.15}
+.pal4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.pal4 div{height:54px;border-radius:12px;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;position:relative}
+.pal4.no div::after{content:"✕";position:absolute;top:4px;right:7px;font-size:12px}
+h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--pink);margin-top:18px}
+.tx{margin-top:6px;font-size:15px;color:#4A3440}
+/* prenda */
+.chips{display:grid;gap:12px;margin-top:14px}
+.chip{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px}
+.chip .sw{width:54px;height:54px}
+.ver{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px;color:#fff;margin-bottom:4px}
+.chip p{font-size:14px;color:#4A3440}
+.combo{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.combo i{display:inline-block;width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.combo span{font-size:13px;color:var(--mut)}
+.man{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mut)}
+.man input{width:48px;height:40px;border:0;background:none;padding:0;cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1.5px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;border:0;background:none;padding:6px 2px;font-size:11.5px;font-weight:700;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button i{font-style:normal;display:block;height:22px}.nav button i svg{width:22px;height:22px}
+.nav button[aria-current="page"]{color:var(--pink)}
+.fine{font-size:12.5px;color:var(--mut);margin-top:14px}
+.wh{position:relative;width:min(260px,70%);margin:18px auto 6px}.wh svg{width:100%;display:block;animation:spin 60s linear infinite}
+.whc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.whc b{font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink)}.whc span{font-size:13px;color:var(--mut)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.seas span{text-align:center;font-size:12.5px;font-weight:700;color:var(--ink);padding-top:46px;background:linear-gradient(135deg,var(--a) 0 50%,var(--b) 50%) top center/40px 40px no-repeat;border-radius:0}
+.seas span{background-image:radial-gradient(circle at 50% 20px,var(--a) 0 12px,transparent 13px),radial-gradient(circle at 50% 20px,var(--b) 0 20px,transparent 21px);background-size:auto}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.xc{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:14px}.xc small{display:block;font-size:12.5px;font-weight:700;color:var(--pink)}.xc b{display:block;font-family:var(--serif);font-size:21px;line-height:1.15;margin-top:4px;color:var(--ink)}.xc span{display:block;font-size:13.5px;color:var(--mut);margin-top:4px}
+.xc i{display:block;width:30px;height:30px;border-radius:50%;margin-bottom:8px}
+.cel{display:grid;gap:8px;margin-top:10px}.cel div{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.cel em{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:15px}
+.cel b{font-size:16px;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.wh svg{animation:none}}
+.jr{margin-top:18px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 16px}
+.jr b{font-size:14px;color:var(--ink)}.jr .bar{height:8px;border-radius:9px;background:var(--soft);margin:8px 0 10px;overflow:hidden}.jr .bar i{display:block;height:100%;background:var(--pink);border-radius:9px;transition:width .4s}
+.jr ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.jr li{display:flex;gap:10px;align-items:center;font-size:14.5px}.jr li i{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+.jr li.ok i{background:var(--ok);border-color:var(--ok)}.jr li.ok span{color:var(--mut);text-decoration:line-through}.jr li button{margin-left:auto;border:0;background:none;color:var(--pink);font-weight:700;font-size:14px;cursor:pointer}
+.sp{margin-top:16px;border-radius:22px;padding:18px;background:#2A1220;color:#fff}.sp small{display:block;font-size:13px;font-weight:700;color:#FF9CC6}.sp p{margin:6px 0 0;font-family:var(--serif);font-size:23px;line-height:1.22}
+.sp .im{margin-top:10px;font-size:14.5px;opacity:.85}
+.shr{display:grid;gap:10px;margin-top:14px}.shr a,.shr button{display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;cursor:pointer;font-family:inherit}
+.shr .w{background:#1FAF5A;color:#fff;border:0}.shr .c{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.dato{margin-top:16px;border-left:4px solid var(--pink);padding:4px 0 4px 14px;font-size:14.5px;color:var(--mut)}.dato b{color:var(--ink)}
+.wacta{display:grid;gap:2px;margin-top:18px;padding:16px 18px;border-radius:18px;background:#1FAF5A;color:#fff;text-decoration:none}.wacta b{font-size:17px}.wacta span{font-size:14px;opacity:.9}
+.promo{margin-top:18px;display:flex;gap:14px;align-items:center;background:#2A1220;color:#fff;border-radius:20px;padding:16px}
+.promo .cvi{flex:none;width:76px;border-radius:3px 6px 6px 3px;box-shadow:-3px 0 0 rgba(0,0,0,.25),0 8px 18px rgba(0,0,0,.4)}
+.promo .cvr{flex:none;width:64px;height:92px;border-radius:4px 8px 8px 4px;background:linear-gradient(160deg,#3B0D2A,#E0206F);padding:8px 7px;font-family:var(--serif);font-size:11px;line-height:1.05;display:flex;align-items:flex-end}
+.promo b{display:block;font-family:var(--serif);font-size:18px}.promo small{color:rgba(255,255,255,.8);font-size:13px}
+.promo a{color:#FFC2DB;font-weight:700;font-size:14px}
+.inst{margin-top:16px;display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--pink);border-radius:20px;padding:14px 16px}
+.inst img{width:46px;height:46px;border-radius:12px;flex:none}
+.inst b{display:block;font-size:15.5px}.inst small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35}
+.inst .btn{padding:10px 16px;font-size:14px;margin-left:auto;flex:none}
+.inst .x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 0 0 4px;flex:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#FF5FA2"/><circle cx="24" cy="24" r="20.5" fill="none" stroke="#0B0A0C" stroke-width="1.2"/><text x="8" y="33" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="24" fill="#0B0A0C">R</text><text x="24.5" y="35" font-family="Fraunces,Georgia,serif" font-style="italic" font-weight="600" font-size="24" fill="#fff">V</text></svg>
+  <b>Mis <i>Colores</i></b><span>Gratis</span>
+</header>
+<main>
+<!-- INICIO -->
+<section class="view on" id="v-inicio">
+  <span class="kick">App gratuita de Romina Venti</span>
+  <h1>Descubrí qué colores <em>te favorecen.</em></h1>
+  <div class="wh" aria-hidden="true"><svg id="wheel" viewBox="0 0 200 200"></svg><div class="whc"><b>12</b><span>estaciones</span></div></div>
+  <div class="seas"><span style="--a:#FFC9A3;--b:#7FD6CF">Primavera</span><span style="--a:#B9C7E0;--b:#C9A9D9">Verano</span><span style="--a:#C96A2B;--b:#5E7A33">Otoño</span><span style="--a:#1B1B3A;--b:#C2186E">Invierno</span></div>
+  <p class="lead">Hacé el test, analizá el tono de tu piel con una foto y revisá si una prenda te queda bien, con ideas para combinarla.</p>
+  <div class="inst" id="inst" hidden><img src="icons/icon-192.png" alt=""><div><b>Instalá Mis Colores</b><small id="inst-t">Tenela en tu pantalla de inicio, como una app.</small></div><button class="btn" type="button" id="inst-b" hidden>Instalar</button><button class="x" type="button" id="inst-x" aria-label="Cerrar">×</button></div>
+  <div class="jr" id="jr"></div>
+  <div id="mini"></div>
+  <div class="home-g">
+    <button class="tile" data-go="test"><span class="ic" style="background:#FFE0EC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.1L19.5 9l-4 3.7 1.1 5.3L12 15.3 7.4 18l1.1-5.3-4-3.7 5.3-.9z"/></svg></span><span><b>Test de color</b><small>13 preguntas, 3 minutos</small></span></button>
+    <button class="tile" data-go="piel"><span class="ic" style="background:#FFE9D6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="11" r="3.2"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></span><span><b>Mi piel en una foto</b><small>Estimá tu subtono y tu profundidad</small></span></button>
+    <button class="tile" data-go="prenda"><span class="ic" style="background:#DFF3EE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3c.6 1.5 1.6 2.3 3 2.3S14.4 4.5 15 3l5 2.5-1.8 4.2-2.2-.9V21H8V8.8l-2.2.9L4 5.5z"/></svg></span><span><b>¿Me queda este color?</b><small>Sacale una foto a una prenda o a tu look</small></span></button>
+    <button class="tile" data-go="paleta"><span class="ic" style="background:#E6E6F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.5-2.2-.5-1.2.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.2" r="1.3"/></svg></span><span><b>Mi paleta</b><small>Tus colores, neutros y combinaciones</small></span></button>
+  </div>
+  <div class="promo"><img class="cvi" src="libro.jpg" alt="Tapa de la guía Tus colores y tu estilo"><div><b>La guía completa</b><small>40 páginas con tests, 12 paletas, 6 estilos y ejercicios.</small><br><a href="#" id="promo-l">Conocer la guía · $9.000</a></div></div>
+  <p class="fine">Las fotos se analizan en tu teléfono y no se envían a ningún lado. Los resultados son orientativos: dependen de la luz y de la cámara.</p>
+</section>
+
+<!-- TEST -->
+<section class="view" id="v-test">
+  <span class="kick">Test de color</span>
+  <h1 id="t-h">Tu <em>temperatura.</em></h1>
+  <div class="bar"><i id="t-bar"></i></div>
+  <p class="qn" id="t-n"></p>
+  <p class="qt" id="t-q"></p>
+  <div class="opts" id="t-o"></div>
+  <p class="fine">Hacelo con luz natural, sin maquillaje y frente a un espejo.</p>
+</section>
+
+<!-- PIEL -->
+<section class="view" id="v-piel">
+  <span class="kick">Mi piel en una foto</span>
+  <h1>Tu tono <em>de piel.</em></h1>
+  <p class="lead">Sacate una selfie con luz natural de ventana, sin maquillaje. Si podés, sostené una hoja blanca al lado de la cara.</p>
+  <label class="drop"><input type="file" accept="image/*" capture="user" id="p-file"><b>Sacar foto o elegir de la galería</b><small>Selfie de frente, cara lavada</small></label>
+  <div id="p-work" hidden>
+    <div class="steps"><button type="button" id="p-s1" class="on">1. Tocá tu mejilla</button><button type="button" id="p-s2">2. Tocá la hoja blanca (opcional)</button></div>
+    <p class="hint" id="p-hint">Tocá el centro de tu mejilla, lejos de sombras y brillos.</p>
+    <div class="cv" id="p-cv"><canvas id="p-c"></canvas></div>
+    <div class="card" id="p-res" hidden></div>
+  </div>
+</section>
+
+<!-- PRENDA -->
+<section class="view" id="v-prenda">
+  <span class="kick">¿Me queda este color?</span>
+  <h1>Revisá tu <em>prenda o tu look.</em></h1>
+  <p class="lead" id="g-need">Primero hacé el test o el análisis de piel para saber tu paleta.</p>
+  <label class="drop"><input type="file" accept="image/*" capture="environment" id="g-file"><b>Sacar foto de la prenda o del look</b><small>Tocá hasta tres colores para revisarlos</small></label>
+  <div class="man">o elegí un color a mano <input type="color" id="g-man" value="#E0206F" aria-label="Elegir color"></div>
+  <div class="cv" id="g-cv" hidden><canvas id="g-c"></canvas></div>
+  <div class="row" id="g-tools" hidden><button class="btn ghost" type="button" id="g-clear">Borrar colores</button></div>
+  <div class="chips" id="g-out"></div>
+</section>
+
+<!-- PALETA -->
+<section class="view" id="v-paleta">
+  <div id="pal-out"></div>
+</section>
+</main>
+<nav class="nav" aria-label="Secciones">
+  <button data-go="inicio" aria-current="page"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></i>Inicio</button>
+  <button data-go="test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.1L19.5 9l-4 3.7 1.1 5.3L12 15.3 7.4 18l1.1-5.3-4-3.7 5.3-.9z"/></svg></i>Test</button>
+  <button data-go="piel"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="11" r="3.2"/><path d="M7.5 17.5c1-2 2.6-3 4.5-3s3.5 1 4.5 3"/></svg></i>Mi piel</button>
+  <button data-go="prenda"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 3c.6 1.5 1.6 2.3 3 2.3S14.4 4.5 15 3l5 2.5-1.8 4.2-2.2-.9V21H8V8.8l-2.2.9L4 5.5z"/></svg></i>¿Me queda?</button>
+  <button data-go="paleta"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-1 1.5-2.2-.5-1.2.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10" cy="7" r="1.3"/><circle cx="15" cy="7.2" r="1.3"/></svg></i>Mi paleta</button>
+</nav>
+<script>
+var SUBS=[{"n": "Primavera Clara", "e": "Primavera", "k": "la claridad", "r": "Piel clara con subtono dorado o melocotón, pelo rubio claro o castaño claro, ojos claros (celestes, verdes o miel). Poco contraste entre piel, pelo y ojos.", "p": [["Durazno claro", "#FFC9A3"], ["Coral suave", "#FF9E80"], ["Amarillo manteca", "#FBE3A0"], ["Rosa salmón", "#F8A99B"], ["Verde menta cálido", "#A8E0B5"], ["Verde manzana claro", "#C5E38A"], ["Turquesa claro", "#7FD6CF"], ["Aguamarina", "#9ED9E8"], ["Pervinca claro", "#9BB4E8"], ["Melocotón", "#FFB7A0"], ["Camel claro", "#D9B48A"], ["Lila cálido", "#C9A9D9"]], "u": [["Marfil", "#FFF6E5"], ["Beige claro", "#EAD7BC"], ["Gris cálido claro", "#C9BFB2"], ["Azul marino suave", "#3E5C88"]], "v": [["Negro", "#141414"], ["Gris carbón", "#3A3A3A"], ["Borgoña", "#6E1A2E"], ["Fucsia frío", "#C2186E"]], "m": "Dorado claro y oro rosa"}, {"n": "Primavera Cálida", "e": "Primavera", "k": "la calidez", "r": "Piel dorada o con pecas, pelo dorado, cobrizo claro o castaño con reflejos, ojos miel, verdes o avellana. Te bronceás con facilidad.", "p": [["Coral", "#FF7F50"], ["Mandarina", "#FF9A3C"], ["Amarillo dorado", "#FFC845"], ["Verde lima", "#A4C639"], ["Verde hoja", "#6BAF5B"], ["Turquesa", "#2BB5A9"], ["Aguamarina", "#5CC8C0"], ["Salmón", "#F98C76"], ["Melón", "#FFAE7A"], ["Camel", "#C69C6D"], ["Marrón dorado", "#A8763E"], ["Petróleo claro", "#1F8A9E"]], "u": [["Crudo", "#F6EAD3"], ["Camel", "#C69C6D"], ["Chocolate claro", "#7A5230"], ["Marino cálido", "#2F4A6D"]], "v": [["Negro", "#141414"], ["Gris frío", "#8E95A0"], ["Rosa frío", "#E48BB0"], ["Azul hielo", "#CFE5F4"]], "m": "Dorado"}, {"n": "Primavera Brillante", "e": "Primavera", "k": "el brillo y el contraste", "r": "Piel clara o media luminosa, pelo castaño oscuro o negro con reflejos cálidos, ojos claros o muy brillantes. Contraste marcado entre pelo y piel.", "p": [["Rojo amapola", "#F2483A"], ["Coral vivo", "#FF6F61"], ["Rosa sandía", "#FC6C85"], ["Fucsia cálido", "#F0447F"], ["Amarillo limón cálido", "#FFD23F"], ["Naranja", "#FF8C1A"], ["Verde kelly", "#4CBB17"], ["Esmeralda cálido", "#00A86B"], ["Turquesa vivo", "#00B2A9"], ["Aqua", "#00C2C7"], ["Azul real", "#2B6CD8"], ["Violeta azulado", "#6A5ACD"]], "u": [["Blanco cálido", "#FFFAF0"], ["Gris claro cálido", "#D6D0C4"], ["Azul marino", "#1F3A68"], ["Chocolate", "#5C3A21"]], "v": [["Mostaza oscura", "#9C7A1E"], ["Gris medio", "#8A8A8A"], ["Marrón grisáceo", "#7A6E64"], ["Rosa polvo", "#C9A3A6"]], "m": "Dorado brillante"}, {"n": "Verano Claro", "e": "Verano", "k": "la claridad", "r": "Piel clara con subtono rosado, pelo rubio ceniza o castaño claro, ojos celestes, grises o verdes suaves. Te ponés colorada con el sol.", "p": [["Rosa bebé", "#F6C1CF"], ["Rosa empolvado", "#E8A8B8"], ["Frambuesa suave", "#D97A9A"], ["Lavanda", "#C6B3E0"], ["Lila", "#C8A2C8"], ["Ciruela clara", "#A77BA0"], ["Celeste", "#A9CCEB"], ["Azul cielo", "#8DB8E3"], ["Pervinca", "#9AA9E0"], ["Verde agua", "#A7DCCF"], ["Menta fría", "#B9E4D6"], ["Gris perla", "#D3D6DB"]], "u": [["Blanco suave", "#F8F8F6"], ["Gris claro", "#C9CBD0"], ["Gris azulado", "#8E99A8"], ["Marino suave", "#45597A"]], "v": [["Negro", "#141414"], ["Naranja", "#FF8C1A"], ["Mostaza", "#C9A227"], ["Marrón cálido", "#7A4A24"]], "m": "Plateado y oro blanco"}, {"n": "Verano Frío", "e": "Verano", "k": "la frialdad", "r": "Piel rosada o beige frío, pelo castaño ceniza o rubio oscuro ceniza, ojos azules, grises o verde grisáceo. El plateado te queda mejor que el dorado.", "p": [["Rosa frío", "#E07BA0"], ["Frambuesa", "#C3447A"], ["Rojo frambuesa", "#C8325A"], ["Borgoña suave", "#8C3B5A"], ["Ciruela", "#8E4585"], ["Malva", "#B784A7"], ["Lavanda azulada", "#9B8FD0"], ["Azul acero", "#4F7CAC"], ["Azul francia", "#4E76C8"], ["Celeste", "#92B9E3"], ["Verde azulado", "#3C8D93"], ["Verde menta", "#8FD3C1"]], "u": [["Blanco suave", "#F4F4F2"], ["Gris paloma", "#9FA3AA"], ["Carbón suave", "#5A5E66"], ["Azul marino", "#2D3E5E"]], "v": [["Naranja", "#FF8C1A"], ["Amarillo dorado", "#FFC845"], ["Camel", "#C19A6B"], ["Verde oliva", "#708238"]], "m": "Plateado"}, {"n": "Verano Suave", "e": "Verano", "k": "la suavidad", "r": "Piel neutra o ligeramente fría, pelo castaño medio o rubio oscuro sin reflejos marcados, ojos verde grisáceo, avellana suave o gris. Rasgos poco contrastados.", "p": [["Rosa viejo", "#C99AA2"], ["Rosa palo", "#D8B4B5"], ["Frambuesa apagada", "#B26B82"], ["Malva", "#A88AA3"], ["Ciruela suave", "#8B6A84"], ["Lavanda grisácea", "#A7A0C2"], ["Azul grisáceo", "#7F95B0"], ["Azul pizarra", "#5F7A99"], ["Celeste empolvado", "#A3BCD0"], ["Verde salvia", "#9AAE97"], ["Verde agua apagado", "#8FB5AE"], ["Gris lila", "#B3ADB8"]], "u": [["Blanco roto", "#EFEDE8"], ["Gris perla", "#C8C7C5"], ["Topo", "#8D827D"], ["Marino grisáceo", "#4A5568"]], "v": [["Negro puro", "#0A0A0A"], ["Blanco brillante", "#FFFFFF"], ["Naranja intenso", "#FF6A00"], ["Verde neón", "#39FF14"]], "m": "Plata mate y oro rosa"}, {"n": "Otoño Suave", "e": "Otoño", "k": "la suavidad", "r": "Piel neutra cálida, pelo castaño claro a medio con reflejos dorados suaves, ojos avellana, verde oliva o miel. Rasgos poco contrastados.", "p": [["Durazno apagado", "#D9A588"], ["Rosa terroso", "#C48A7D"], ["Terracota suave", "#C27C5E"], ["Ladrillo suave", "#A9614C"], ["Mostaza suave", "#C9A44C"], ["Caqui", "#B5A27C"], ["Camel suave", "#BC9A74"], ["Oliva claro", "#9C9A5E"], ["Verde musgo", "#7E8B5A"], ["Salvia cálida", "#A3A77E"], ["Turquesa apagado", "#6E9C94"], ["Petróleo suave", "#4E7B7E"]], "u": [["Hueso", "#EDE4D3"], ["Topo cálido", "#9C8A76"], ["Marrón", "#6B4E37"], ["Oliva oscuro", "#4F5233"]], "v": [["Negro", "#141414"], ["Blanco puro", "#FFFFFF"], ["Fucsia", "#D0177A"], ["Azul eléctrico", "#1E5BFF"]], "m": "Dorado mate y bronce"}, {"n": "Otoño Cálido", "e": "Otoño", "k": "la calidez", "r": "Piel dorada, oliva o con pecas, pelo cobrizo, pelirrojo o castaño cálido, ojos marrones cálidos, verdes o ámbar.", "p": [["Mostaza", "#D4A017"], ["Dorado", "#C9A227"], ["Calabaza", "#D9731C"], ["Terracota", "#C1583A"], ["Óxido", "#A9471E"], ["Rojo tomate", "#C83C23"], ["Camel", "#C19A6B"], ["Chocolate", "#6B3E26"], ["Verde oliva", "#708238"], ["Verde musgo", "#5E6B2A"], ["Turquesa oscuro", "#227C7A"], ["Petróleo", "#19647E"]], "u": [["Crudo", "#F1E6CF"], ["Camel", "#C19A6B"], ["Café", "#5A3A24"], ["Oliva oscuro", "#4B5320"]], "v": [["Rosa frío", "#E48BB0"], ["Gris frío", "#8E95A0"], ["Azul hielo", "#CFE5F4"], ["Negro", "#141414"]], "m": "Dorado y cobre"}, {"n": "Otoño Profundo", "e": "Otoño", "k": "la profundidad", "r": "Piel media a oscura con subtono cálido, pelo castaño oscuro o negro cálido, ojos marrón oscuro o verde profundo.", "p": [["Borgoña cálido", "#7B2D26"], ["Rojo ladrillo", "#9E3B2A"], ["Naranja quemado", "#C25B1E"], ["Óxido", "#9C4A1A"], ["Mostaza oscura", "#B8860B"], ["Chocolate amargo", "#4A2C1D"], ["Verde bosque", "#2F5233"], ["Oliva oscuro", "#4F5A2A"], ["Petróleo", "#0F5257"], ["Turquesa profundo", "#146C6C"], ["Berenjena cálida", "#5B2A41"], ["Ciruela", "#6D2E46"]], "u": [["Crema", "#EFE2C8"], ["Camel oscuro", "#9A7448"], ["Café", "#4A2C1D"], ["Negro marrón", "#2B1D16"]], "v": [["Rosa bebé", "#F6C1CF"], ["Celeste", "#A9CCEB"], ["Gris claro frío", "#D3D6DB"], ["Lavanda", "#C6B3E0"]], "m": "Dorado antiguo y bronce"}, {"n": "Invierno Profundo", "e": "Invierno", "k": "la profundidad", "r": "Piel media a oscura con subtono neutro o frío, pelo castaño muy oscuro o negro, ojos marrón oscuro o negros. Contraste fuerte.", "p": [["Rojo cereza", "#B0153A"], ["Borgoña", "#6E1A37"], ["Fucsia", "#C4166F"], ["Ciruela", "#5E2750"], ["Violeta profundo", "#4B1E6D"], ["Azul zafiro", "#0F4C9C"], ["Azul marino", "#1B2A4A"], ["Esmeralda", "#00704A"], ["Verde pino", "#0B4F44"], ["Gris carbón", "#36393F"], ["Blanco puro", "#FFFFFF"], ["Negro", "#121212"]], "u": [["Blanco puro", "#FFFFFF"], ["Gris carbón", "#36393F"], ["Azul marino", "#1B2A4A"], ["Negro", "#121212"]], "v": [["Camel", "#C19A6B"], ["Naranja", "#FF8C1A"], ["Mostaza", "#C9A227"], ["Beige", "#E3D3B8"]], "m": "Plateado"}, {"n": "Invierno Frío", "e": "Invierno", "k": "la frialdad", "r": "Piel clara o media con subtono rosado o azulado, pelo castaño oscuro ceniza o negro azulado, ojos azules, grises o marrón frío.", "p": [["Rojo azulado", "#C21E56"], ["Fucsia", "#D0177A"], ["Magenta", "#B0127A"], ["Rosa hielo", "#F4D3E2"], ["Violeta", "#6A3FA0"], ["Lila hielo", "#DCD0F0"], ["Azul real", "#1F4FD8"], ["Azul hielo", "#CFE5F4"], ["Esmeralda", "#009B77"], ["Turquesa frío", "#00A3AD"], ["Verde pino", "#0B5D4B"], ["Gris acero", "#6B7380"]], "u": [["Blanco puro", "#FFFFFF"], ["Gris carbón", "#3A3D44"], ["Azul marino", "#14234A"], ["Negro", "#121212"]], "v": [["Naranja", "#FF8C1A"], ["Dorado", "#C9A227"], ["Camel", "#C19A6B"], ["Verde oliva", "#708238"]], "m": "Plateado"}, {"n": "Invierno Brillante", "e": "Invierno", "k": "el brillo y el contraste", "r": "Piel clara a media muy luminosa, pelo oscuro, ojos muy claros o muy brillantes. El contraste entre pelo, piel y ojos es lo primero que se nota.", "p": [["Rojo puro", "#E0102B"], ["Rosa chicle", "#FF5FA2"], ["Fucsia eléctrico", "#FF1493"], ["Violeta", "#7B2FBE"], ["Azul eléctrico", "#1E5BFF"], ["Azul cobalto", "#0047AB"], ["Turquesa", "#00C5CD"], ["Esmeralda brillante", "#00A86B"], ["Verde kelly", "#1FA34A"], ["Amarillo limón", "#FFF44F"], ["Blanco puro", "#FFFFFF"], ["Negro", "#121212"]], "u": [["Blanco puro", "#FFFFFF"], ["Gris carbón", "#36393F"], ["Azul marino", "#14234A"], ["Negro", "#121212"]], "v": [["Beige", "#E3D3B8"], ["Mostaza", "#C9A227"], ["Marrón cálido", "#7A4A24"], ["Rosa polvo", "#C9A3A6"]], "m": "Plateado brillante"}];
+var EST={"Primavera": {"bg": "#FFF4E8", "acc": "#D9603A", "ink": "#4A2416", "sub": "Cálida · clara · luminosa", "ellas": "Labial coral, durazno o rosa cálido. Rubor durazno. Sombras doradas, bronce claro o verde agua.", "ellos": "Camisas marfil, celeste cálido o coral suave. Trajes camel, gris cálido o azul marino cálido. Corbatas coral, turquesa o verde. Anteojos de carey claro o metal dorado."}, "Verano": {"bg": "#F3F2FA", "acc": "#6E6FB0", "ink": "#2A2B4A", "sub": "Fría · suave · delicada", "ellas": "Labial rosa frío, malva o frambuesa suave. Rubor rosado. Sombras grises, lavanda o topo frío.", "ellos": "Camisas blanco suave, celeste, rosa empolvado o lavanda. Trajes gris medio, azul grisáceo o marino suave. Corbatas frambuesa apagada, azul acero o ciruela. Anteojos plateados, grises o translúcidos."}, "Otoño": {"bg": "#F7EFE3", "acc": "#A3592C", "ink": "#3E2615", "sub": "Cálida · profunda · terrosa", "ellas": "Labial terracota, ladrillo o nude cálido. Rubor terracota. Sombras bronce, cobre o verde oliva.", "ellos": "Camisas crudo, caqui o verde salvia. Trajes marrón, oliva, camel o petróleo. Corbatas mostaza, terracota o verde musgo. Anteojos de carey oscuro, bronce o dorado mate."}, "Invierno": {"bg": "#F1F3F7", "acc": "#1F2A44", "ink": "#151B2C", "sub": "Fría · intensa · contrastada", "ellas": "Labial rojo cereza, fucsia o ciruela. Rubor rosa frío. Sombras gris carbón, plateadas o ciruela.", "ellos": "Camisas blanco puro, azul hielo o gris claro. Trajes negro, carbón o azul marino. Corbatas rojo cereza, esmeralda o violeta. Anteojos negros, plateados o de acetato oscuro."}};
+
+(function(){
+var $=function(i){return document.getElementById(i);};
+var ST={sub:null,temp:null,depth:null,inten:null,src:null};
+try{var sv=JSON.parse(localStorage.getItem('rv-colores')||'null');if(sv){ST=sv;}}catch(e){}
+var SPW={Primavera:['Tu superpoder es la luz: los colores claros y cálidos te iluminan la cara como una mañana de sol.','Tu paleta en una imagen: un jardín en septiembre, recién regado.'],
+Verano:['Tu superpoder es la armonía: los tonos suaves y frescos te dan una elegancia que no necesita esfuerzo.','Tu paleta en una imagen: el mar a la tarde, con un poco de bruma.'],
+'Otoño':['Tu superpoder es la calidez: los tonos tierra y especiados te hacen ver segura y sofisticada.','Tu paleta en una imagen: un bosque de la Patagonia en abril.'],
+Invierno:['Tu superpoder es el contraste: los colores puros e intensos te hacen imposible de ignorar.','Tu paleta en una imagen: una noche de nieve en Nueva York.']};
+/* ===== CONFIGURACIÓN: cambiar acá si hace falta ===== */
+var WEBTIENDA='../#la-tienda';   /* link a la guía en la tienda de tu web */
+var WA='5491134361011';        /* WhatsApp de Romina, sin + ni espacios */
+/* ===================================================== */
+var APPURL=location.origin+location.pathname.replace(/index\.html$/,'');
+function card(s,e){var c=document.createElement('canvas');c.width=1080;c.height=1920;var x=c.getContext('2d');
+  x.fillStyle=e.bg&&e.bg.indexOf('gradient')<0?e.bg:'#2A1220';x.fillRect(0,0,1080,1920);
+  var g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.fillStyle=e.ink||'#fff';x.textAlign='center';x.font='600 44px Instrument Sans, Arial';x.fillText('MI ESTACIÓN DE COLOR',540,260);
+  x.font='italic 132px Fraunces, Georgia, serif';var w=s.n.split(' ');x.fillText(w[0],540,440);x.fillText(w.slice(1).join(' '),540,580);
+  var P=s.p.slice(0,12);P.forEach(function(p,i){var col=i%4,row=Math.floor(i/4);x.fillStyle=p[1];x.beginPath();x.arc(225+col*210,800+row*210,82,0,7);x.fill();});
+  x.fillStyle=e.ink||'#fff';x.font='500 40px Instrument Sans, Arial';var t=SPW[s.e][0],lines=[],ln='';t.split(' ').forEach(function(wd){if(x.measureText(ln+wd).width>860){lines.push(ln);ln='';}ln+=wd+' ';});lines.push(ln);
+  lines.forEach(function(l,i){x.fillText(l.trim(),540,1500+i*58);});
+  x.font='italic 44px Fraunces, Georgia, serif';x.fillText('Como '+XTRA[s.e].ce[0]+' y '+XTRA[s.e].ce[1],540,1380);
+  x.font='700 36px Instrument Sans, Arial';x.fillText('Mis Colores · App gratis de Romina Venti',540,1800);
+  return c;}
+function journey(){var j=$('jr');if(!j)return;var st=[[!!ST.sub,'Descubrí tu estación','test'],[!!ST.seen,'Mirá tu paleta completa','paleta'],[!!ST.tried,'Probá una prenda con la cámara','prenda']],n=st.filter(function(a){return a[0];}).length;
+  j.innerHTML='<b>Tu recorrido · '+n+' de 3</b><div class="bar"><i style="width:'+(n/3*100)+'%"></i></div><ol>'+st.map(function(a){return '<li class="'+(a[0]?'ok':'')+'"><i>'+(a[0]?'✓':'')+'</i><span>'+a[1]+'</span>'+(a[0]?'':'<button type="button" data-g="'+a[2]+'">Empezar</button>')+'</li>';}).join('')+'</ol>';bindG(j);}
+
+var XTRA={Primavera:{el:'Fuego',sg:'Aries, Leo y Sagitario',at:'Energía que se enciende rápido, como tus colores.',pd:'Citrino',pt:'La piedra de la alegría y la confianza.',ar:'Cítricos, azahar y durazno',fl:'Fresia',lu:'Lisboa en primavera',ce:['Blake Lively','Amy Adams','Nicole Kidman']},
+Verano:{el:'Aire',sg:'Géminis, Libra y Acuario',at:'Ligereza y armonía, como tus tonos suaves.',pd:'Cuarzo rosa',pt:'La piedra de la calma y el cariño.',ar:'Lavanda, peonía y almizcle blanco',fl:'Hortensia',lu:'La Provenza al atardecer',ce:['Jennifer Aniston','Emily Blunt','Gwyneth Paltrow']},
+'Otoño':{el:'Tierra',sg:'Tauro, Virgo y Capricornio',at:'Arraigo y calidez, como tus tonos tierra.',pd:'Ojo de tigre',pt:'La piedra de la seguridad y la determinación.',ar:'Ámbar, canela y sándalo',fl:'Girasol',lu:'Mendoza en tiempo de vendimia',ce:['Julianne Moore','Julia Roberts','Jennifer Lopez']},
+Invierno:{el:'Agua',sg:'Cáncer, Escorpio y Piscis',at:'Intensidad y profundidad, como tus contrastes.',pd:'Obsidiana',pt:'La piedra de la fuerza y la protección.',ar:'Rosa negra, pachulí y vainilla',fl:'Orquídea',lu:'Nueva York en diciembre',ce:['Anne Hathaway','Megan Fox','Lucy Liu']}};
+(function(){var w=document.getElementById('wheel');if(!w)return;var n=SUBS.length,h='';for(var i=0;i<n;i++){var a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,r=96,ri=58;
+  var p=function(a,R){return (100+R*Math.cos(a)).toFixed(2)+' '+(100+R*Math.sin(a)).toFixed(2);};
+  h+='<path d="M'+p(a0,ri)+' L'+p(a0,r)+' A'+r+' '+r+' 0 0 1 '+p(a1,r)+' L'+p(a1,ri)+' A'+ri+' '+ri+' 0 0 0 '+p(a0,ri)+'Z" fill="'+SUBS[i].p[1][1]+'" stroke="#fff" stroke-width="2"/>';}
+  w.innerHTML=h;})();
+
+function save(){try{localStorage.setItem('rv-colores',JSON.stringify(ST));}catch(e){}}
+function go(v){document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
+  document.querySelectorAll('.nav button').forEach(function(b){if(b.dataset.go===v){b.setAttribute('aria-current','page');}else{b.removeAttribute('aria-current');}});
+  window.scrollTo(0,0);if(v==='test'){tStart();}if(v==='paleta'){drawPal();}if(v==='prenda'){needMsg();}if(v==='inicio'){mini();journey();}}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go);});});
+(function(){var l=$('promo-l');l.href=WEBTIENDA;l.target='_blank';l.rel='noopener';})();
+function alertBox(t){var p=$('mini');p.innerHTML='';var d=document.createElement('div');d.className='card';d.textContent=t;p.appendChild(d);go('inicio');}
+/* ---------- color ---------- */
+function hex2rgb(h){h=h.replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function rgb2hex(c){return '#'+c.map(function(x){x=Math.max(0,Math.min(255,Math.round(x)));return (x<16?'0':'')+x.toString(16);}).join('').toUpperCase();}
+function lab(c){var r=c.map(function(v){v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  var X=(r[0]*0.4124+r[1]*0.3576+r[2]*0.1805)/0.95047,Y=r[0]*0.2126+r[1]*0.7152+r[2]*0.0722,Z=(r[0]*0.0193+r[1]*0.1192+r[2]*0.9505)/1.08883;
+  var f=function(t){return t>0.008856?Math.cbrt(t):7.787*t+16/116;};return [116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))];}
+function dE(a,b){var A=lab(a),B=lab(b);return Math.sqrt(Math.pow(A[0]-B[0],2)+Math.pow(A[1]-B[1],2)+Math.pow(A[2]-B[2],2));}
+function txt(h){var c=hex2rgb(h);return (0.299*c[0]+0.587*c[1]+0.114*c[2])>150?'#1A1A1A':'#fff';}
+function hue(c){var L=lab(c);return (Math.atan2(L[2],L[1])*180/Math.PI+360)%360;}
+function chroma(c){var L=lab(c);return Math.sqrt(L[1]*L[1]+L[2]*L[2]);}
+/* ---------- decisión de estación (igual que el libro) ---------- */
+function decide(temp,depth,inten){var w=temp==='cálida';
+  if(depth==='clara'){return w?'Primavera Clara':'Verano Claro';}
+  if(depth==='profunda'){return w?'Otoño Profundo':'Invierno Profundo';}
+  if(inten==='brillante'){return w?'Primavera Brillante':'Invierno Brillante';}
+  if(inten==='suave'){return w?'Otoño Suave':'Verano Suave';}
+  return w?'Primavera Cálida':'Verano Frío';}
+function setResult(src){ST.sub=decide(ST.temp,ST.depth,ST.inten);ST.src=src;save();}
+/* ---------- test ---------- */
+var Q=[
+ {k:'temp',h:'Tu <em>temperatura.</em>',q:'Mirá las venas de tu muñeca con luz natural. ¿De qué color se ven?',o:['Verdosas u oliva','Azuladas o violetas','No lo distingo']},
+ {k:'temp',q:'Probá una prenda dorada y una plateada junto a tu cara.',o:['Mejor la dorada','Mejor la plateada','Las dos igual']},
+ {k:'temp',q:'¿Qué te pasa con el sol?',o:['Me bronceo fácil','Me quemo enseguida','Primero me quemo, después me bronceo']},
+ {k:'temp',q:'Probá blanco puro y crudo junto a tu cara.',o:['Mejor el crudo','Mejor el blanco puro','Los dos']},
+ {k:'temp',q:'Tus reflejos naturales de pelo al sol son…',o:['Dorados o cobrizos','Cenizas o plateados','No tengo reflejos marcados']},
+ {k:'temp',q:'Tu piel sin maquillaje es…',o:['Dorada, melocotón u oliva','Rosada o beige rosado','Beige parejo']},
+ {k:'depth',h:'Tu <em>profundidad.</em>',q:'Tu pelo natural, sin tintura, es…',o:['Rubio, castaño claro o cobrizo claro','Castaño medio','Castaño oscuro o negro']},
+ {k:'depth',q:'Tus ojos son…',o:['Claros: celestes, verdes o miel claro','Intermedios: avellana o gris','Oscuros: marrón oscuro o negros']},
+ {k:'depth',q:'Tu piel es…',o:['Clara','Media','Media oscura u oscura']},
+ {k:'inten',h:'Tu <em>intensidad.</em>',q:'¿Cuánta diferencia hay entre tu pelo y tu piel?',o:['Mucha','Poca, todo es de tonos parecidos']},
+ {k:'inten',q:'¿Cómo son tus ojos?',o:['Brillantes y nítidos','Suaves, de color mezclado']},
+ {k:'inten',q:'Probá un color puro (fucsia) y uno apagado (rosa viejo).',o:['El puro me ilumina','El apagado me queda mejor']},
+ {k:'inten',q:'Cuando te ven, ¿qué se nota primero?',o:['El contraste: pelo, ojos, mirada','El conjunto armonioso']}];
+var qi=0,cnt;
+function tStart(){qi=0;cnt={temp:[0,0,0],depth:[0,0,0],inten:[0,0]};tDraw();}
+function tDraw(){var q=Q[qi];var hh=q.h;for(var j=qi;!hh&&j>=0;j--){hh=Q[j].h;}$('t-h').innerHTML=hh;
+  $('t-bar').style.width=(qi/Q.length*100)+'%';$('t-n').textContent='Pregunta '+(qi+1)+' de '+Q.length;$('t-q').textContent=q.q;
+  var o=$('t-o');o.innerHTML='';q.o.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.textContent=t;b.addEventListener('click',function(){cnt[q.k][i]++;qi++;if(qi<Q.length){tDraw();}else{tEnd();}});o.appendChild(b);});}
+function arg(a){var m=Math.max.apply(null,a);return a.indexOf(m);}
+function tEnd(){var t=cnt.temp;ST.temp=(t[0]>t[1])?'cálida':(t[1]>t[0])?'fría':'cálida';
+  if(t[2]>=t[0]&&t[2]>=t[1]){ST.temp=t[0]>=t[1]?'cálida':'fría';ST.neutral=true;}else{ST.neutral=false;}
+  ST.depth=['clara','intermedia','profunda'][arg(cnt.depth)];ST.inten=cnt.inten[0]>=cnt.inten[1]?'brillante':'suave';
+  setResult('test');go('paleta');}
+/* ---------- imagen ---------- */
+function loadInto(file,canvas,cb){var url=URL.createObjectURL(file);var img=new Image();img.onload=function(){
+  var mw=1100,s=Math.min(1,mw/Math.max(img.width,img.height));canvas.width=Math.round(img.width*s);canvas.height=Math.round(img.height*s);
+  var x=canvas.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);cb();};img.src=url;}
+function sample(canvas,ev,r){var b=canvas.getBoundingClientRect();var px=(ev.clientX-b.left)/b.width*canvas.width,py=(ev.clientY-b.top)/b.height*canvas.height;
+  r=r||Math.max(4,Math.round(canvas.width/80));var d=canvas.getContext('2d').getImageData(Math.max(0,px-r),Math.max(0,py-r),r*2,r*2).data;
+  var s=[0,0,0],n=0;for(var i=0;i<d.length;i+=4){s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2];n++;}
+  return {c:[s[0]/n,s[1]/n,s[2]/n],x:(ev.clientX-b.left)/b.width*100,y:(ev.clientY-b.top)/b.height*100};}
+function marker(box,p,cls,label,col){var m=document.createElement('div');m.className='mk '+(cls||'');m.style.left=p.x+'%';m.style.top=p.y+'%';m.style.background=col;
+  if(label){var s=document.createElement('span');s.textContent=label;m.appendChild(s);}box.appendChild(m);return m;}
+/* ---------- piel ---------- */
+var pMode='skin',pSkin=null,pWhite=null,pMk={};
+$('p-file').addEventListener('change',function(){var f=this.files[0];if(!f){return;}pSkin=null;pWhite=null;
+  $('p-cv').querySelectorAll('.mk').forEach(function(m){m.remove();});$('p-res').hidden=true;
+  loadInto(f,$('p-c'),function(){$('p-work').hidden=false;setMode('skin');});});
+function setMode(m){pMode=m;$('p-s1').classList.toggle('on',m==='skin');$('p-s2').classList.toggle('on',m==='white');
+  $('p-hint').textContent=m==='skin'?'Tocá el centro de tu mejilla, lejos de sombras y brillos.':'Tocá la hoja blanca para corregir el color de la luz.';}
+$('p-s1').addEventListener('click',function(){setMode('skin');});$('p-s2').addEventListener('click',function(){setMode('white');});
+$('p-c').addEventListener('click',function(ev){var p=sample(this,ev);var box=$('p-cv');
+  if(pMode==='white'){pWhite=p.c;if(pMk.w){pMk.w.remove();}pMk.w=marker(box,p,'w','Blanco',rgb2hex(p.c));}
+  else{pSkin=p.c;if(pMk.s){pMk.s.remove();}pMk.s=marker(box,p,'','Piel',rgb2hex(p.c));}
+  if(pSkin){skinResult();}});
+function corrected(c){if(!pWhite){return c;}var k=pWhite.map(function(w){return 245/Math.max(40,w);});return c.map(function(v,i){return Math.min(255,v*k[i]);});}
+function skinResult(){var c=corrected(pSkin),L=lab(c),ita=Math.atan((L[0]-50)/Math.max(0.5,L[2]))*180/Math.PI,h=(Math.atan2(L[2],L[1])*180/Math.PI+360)%360;
+  var tone=ita>55?'Muy clara':ita>41?'Clara':ita>28?'Intermedia':ita>10?'Trigueña':ita>-30?'Morena':'Oscura';
+  var depth=ita>41?'clara':ita>10?'intermedia':'profunda';
+  var temp=h>=52?'cálida':h<=44?'fría':'neutra';
+  var r=$('p-res');r.hidden=false;r.innerHTML='';
+  var h2=document.createElement('h2');h2.innerHTML='Tu piel: <em>'+tone.toLowerCase()+'</em>';r.appendChild(h2);
+  var kv=document.createElement('div');kv.className='kv';
+  kv.innerHTML='<div><b>Color medido</b><span><i class="sw" style="background:'+rgb2hex(c)+';width:26px;height:26px;border-radius:8px"></i> '+rgb2hex(c)+'</span></div><div><b>Subtono estimado</b><span>'+temp.charAt(0).toUpperCase()+temp.slice(1)+'</span></div><div><b>Profundidad</b><span>'+depth.charAt(0).toUpperCase()+depth.slice(1)+'</span></div><div><b>Ángulo ITA</b><span>'+Math.round(ita)+'°</span></div>';
+  r.appendChild(kv);
+  var p=document.createElement('p');p.className='tx';p.textContent=pWhite?'Usamos la hoja blanca para corregir la luz.':'Para más precisión, tocá también una hoja blanca en la foto.';r.appendChild(p);
+  var ans={};
+  function ask(text,opts,key){var q=document.createElement('p');q.className='qt';q.style.marginTop='16px';q.textContent=text;r.appendChild(q);
+    var o=document.createElement('div');o.className='opts';opts.forEach(function(a){var b=document.createElement('button');b.type='button';b.textContent=a[0];
+      b.addEventListener('click',function(){ans[key]=a[1];o.querySelectorAll('button').forEach(function(x){x.style.borderColor='';x.style.background='';});b.style.borderColor='#E0206F';b.style.background='#FFF3F8';
+        if(ans.metal&&ans.inten){ST.temp=ans.metal;ST.neutral=(temp==='neutra');ST.photoTemp=temp;ST.depth=depth;ST.inten=ans.inten;setResult('foto');go('paleta');}});o.appendChild(b);});r.appendChild(o);}
+  ask('Para confirmar el subtono: probá algo dorado y algo plateado junto a tu cara.',[['Me queda mejor el dorado','cálida'],['Me queda mejor el plateado','fría']],'metal');
+  ask('¿Cuánta diferencia hay entre tu pelo y tu piel?',[['Mucha (pelo oscuro y piel clara, o al revés)','brillante'],['Poca (todo de tonos parecidos)','suave']],'inten');
+  var f=document.createElement('p');f.className='fine';f.textContent='El ángulo ITA es una medida que se usa en dermatología para clasificar el tono de piel. Acá es una estimación con tu cámara: si tenés dudas, hacé también el test.';r.appendChild(f);}
+/* ---------- prenda ---------- */
+function sub(){for(var i=0;i<SUBS.length;i++){if(SUBS[i].n===ST.sub){return SUBS[i];}}return null;}
+function needMsg(){var s=sub();$('g-need').innerHTML=s?'Tu paleta: <b>'+s.n+'</b>. Sacale una foto a la prenda y tocá su color.':'Primero hacé el <a href="#" id="g-lnk">test de color</a> o el análisis de piel para saber tu paleta.';
+  var l=$('g-lnk');if(l){l.addEventListener('click',function(e){e.preventDefault();go('test');});}}
+function judge(c){var s=sub();if(!s){return null;}if(!ST.tried){ST.tried=true;save();}
+  var best=null,bd=1e9,all=s.p.concat(s.u);all.forEach(function(x){var d=dE(c,hex2rgb(x[1]));if(d<bd){bd=d;best=x;}});
+  var worst=null,wd=1e9;s.v.forEach(function(x){var d=dE(c,hex2rgb(x[1]));if(d<wd){wd=d;worst=x;}});
+  var v,col,msg;
+  if(bd<=14){v='Te favorece';col='#1F7A6B';msg='Es muy parecido a '+best[0].toLowerCase()+', de tu paleta. Usalo cerca de la cara sin miedo.';}
+  else if(wd<bd&&wd<=22){v='Mejor lejos de la cara';col='#8E1C52';msg='Se parece a '+worst[0].toLowerCase()+', que no te favorece. Usalo abajo (pantalón, falda, zapatos) o con un color tuyo cerca de la cara.';}
+  else if(bd<=26){v='Puede funcionar';col='#C27C1E';msg='Está cerca de '+best[0].toLowerCase()+'. Si podés elegir, ese tono te va a quedar mejor.';}
+  else{v='No es de tu paleta';col='#8E1C52';msg='Está lejos de tus colores. Usalo lejos de la cara o combinalo con un neutro tuyo, como '+s.u[0][0].toLowerCase()+'.';}
+  return {v:v,col:col,msg:msg,best:best};}
+function combos(c){var s=sub();var h0=hue(c),ch0=chroma(c);
+  var pal=s.p.map(function(x){var rc=hex2rgb(x[1]);var d=Math.abs(((hue(rc)-h0+540)%360)-180);return {x:x,d:d,e:dE(c,rc)};}).filter(function(o){return o.e>12;});
+  var comp=pal.slice().sort(function(a,b){return b.d-a.d;})[0];
+  var anal=pal.filter(function(o){return o.d<=60;}).sort(function(a,b){return a.d-b.d;})[0]||pal.sort(function(a,b){return a.e-b.e;})[0];
+  var n1=s.u[0],n2=s.u[3];
+  return [{t:'Con tus neutros',c:[n1,n2]},{t:'Tono sobre tono',c:anal?[anal.x,n1]:[n1]},{t:'Con contraste',c:comp?[comp.x,n2]:[n2]}];}
+var gPts=[];
+$('g-file').addEventListener('change',function(){var f=this.files[0];if(!f){return;}gPts=[];$('g-out').innerHTML='';
+  $('g-cv').querySelectorAll('.mk').forEach(function(m){m.remove();});loadInto(f,$('g-c'),function(){$('g-cv').hidden=false;$('g-tools').hidden=false;$('g-need').innerHTML=sub()?'Ahora <b>tocá el color</b> de la prenda en la foto (hasta tres colores si es un look).':$('g-need').innerHTML;});});
+$('g-c').addEventListener('click',function(ev){if(gPts.length>=3){return;}var p=sample(this,ev);gPts.push(p.c);marker($('g-cv'),p,'',String(gPts.length),rgb2hex(p.c));gDraw();});
+$('g-clear').addEventListener('click',function(){gPts=[];$('g-out').innerHTML='';$('g-cv').querySelectorAll('.mk').forEach(function(m){m.remove();});});
+$('g-man').addEventListener('change',function(){gPts=[hex2rgb(this.value)];$('g-cv').querySelectorAll('.mk').forEach(function(m){m.remove();});gDraw();});
+function gDraw(){var o=$('g-out');o.innerHTML='';if(!sub()){needMsg();var w=document.createElement('div');w.className='card';w.textContent='Para revisar colores necesitamos tu paleta: hacé el test (3 minutos) o el análisis de piel.';o.appendChild(w);return;}
+  gPts.forEach(function(c,i){var j=judge(c),hx=rgb2hex(c);var d=document.createElement('div');d.className='chip';
+    var cb=combos(c).map(function(k){return '<div class="combo"><i style="background:'+hx+'"></i>'+k.c.map(function(x){return '<i style="background:'+x[1]+'"></i>';}).join('')+'<span>'+k.t+': '+k.c.map(function(x){return x[0].toLowerCase();}).join(' y ')+'</span></div>';}).join('');
+    d.innerHTML='<i class="sw" style="background:'+hx+'"></i><div><span class="ver" style="background:'+j.col+'">'+(gPts.length>1?(i+1)+' · ':'')+j.v+'</span><p>'+j.msg+'</p>'+cb+'</div>';o.appendChild(d);});
+  if(gPts.length>1){var warm=gPts.map(function(c){var L=lab(c);return L[2]>L[1]*0.6;});var vivid=gPts.filter(function(c){return chroma(c)>45;}).length;
+    var s=document.createElement('div');s.className='card';s.innerHTML='<b>Tu look en conjunto</b><p class="tx">'+(vivid>1?'Hay más de un color intenso: elegí uno como protagonista y que los demás sean neutros (regla 60-30-10).':'Buen equilibrio: un color protagonista y el resto acompaña.')+'</p>';o.appendChild(s);}
+  var f=document.createElement('p');f.className='fine';f.textContent='La luz cambia los colores en la foto. Para revisar una prenda, sacala con luz de día y sin flash.';o.appendChild(f);}
+/* ---------- paleta ---------- */
+function sw(x,cls){return '<div style="background:'+x[1]+';color:'+txt(x[1])+'">'+x[0]+'</div>';}
+function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t);}
+function drawPal(){var o=$('pal-out'),s=sub();if(!s){o.innerHTML='<span class="kick">Mi paleta</span><h1>Todavía no <em>tenés paleta.</em></h1><p class="lead">Hacé el test de color o el análisis de piel para descubrirla.</p><div class="row"><button class="btn" data-g="test">Hacer el test</button><button class="btn ghost" data-g="piel">Usar una foto</button></div>';bindG(o);return;}
+  var e=EST[s.e];if(!ST.seen){ST.seen=true;save();}var sw2=SPW[s.e]||['',''];
+  o.innerHTML='<span class="kick">Mi paleta · '+(ST.src==='foto'?'según tu foto':'según tu test')+'</span>'+
+  '<div class="hero" style="background:'+e.bg+';color:'+e.ink+'"><span class="kick" style="color:'+e.acc+'">'+s.e+' · '+e.sub+'</span><h2>'+s.n+'</h2><p class="tx">Lo que más te define: '+s.k+'. '+s.r+'</p>'+
+  '<div class="kv"><div><b>Temperatura</b><span>'+cap(ST.temp)+(ST.neutral?' (neutra)':'')+'</span></div><div><b>Profundidad</b><span>'+cap(ST.depth)+'</span></div><div><b>Intensidad</b><span>'+cap(ST.inten)+'</span></div><div><b>Metales</b><span>'+s.m+'</span></div></div></div>'+
+  '<a class="wacta" target="_blank" rel="noopener" href="'+waLink('Hola Romina, hice el test en Mis Colores y me salió '+s.n+'. Quiero saber más.')+'"><b>Contale a Romina tu resultado</b><span>Escribile por WhatsApp: '+s.n+'</span></a>'+
+  '<div class="sp"><small>Tu superpoder</small><p>'+sw2[0]+'</p><div class="im">'+sw2[1]+'</div></div>'+
+  '<div class="shr"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Me salió '+s.n+' en Mis Colores: la misma estación que suelen asignarle a '+XTRA[s.e].ce[0]+' y '+XTRA[s.e].ce[1]+'. '+sw2[0]+' ¿Cuál es la tuya? Test gratis: '+APPURL)+'">Compartir por WhatsApp</a><button class="c" type="button" id="cardb">Guardar mi tarjeta para historias</button></div>'+
+  (function(){var x=XTRA[s.e];var cols=['#E0206F','#6D2E46','#C2186E'];return '<h3>Tu estación, como la de...</h3><div class="cel">'+x.ce.map(function(c,i){return '<div><em style="background:'+s.p[i*3][1]+'">'+c.split(' ').map(function(w){return w[0];}).join('')+'</em><b>'+c+'</b></div>';}).join('')+'</div><p class="fine" style="margin-top:6px">Celebridades que los analistas de color suelen ubicar en '+s.e+'.</p>'+
+   '<h3>Tu estación más allá de la ropa</h3><div class="xg">'+
+   '<div class="xc"><i style="background:'+s.p[0][1]+'"></i><small>Afinidad astral</small><b>'+x.el+'</b><span>'+x.sg+'. '+x.at+'</span></div>'+
+   '<div class="xc"><i style="background:'+s.p[4][1]+'"></i><small>Tu piedra</small><b>'+x.pd+'</b><span>'+x.pt+'</span></div>'+
+   '<div class="xc"><i style="background:'+s.p[8][1]+'"></i><small>Tu aroma</small><b>'+x.ar+'</b><span>Para elegir perfume o vela.</span></div>'+
+   '<div class="xc"><i style="background:'+s.p[2][1]+'"></i><small>Tu flor y tu lugar</small><b>'+x.fl+'</b><span>'+x.lu+'</span></div></div><p class="fine" style="margin-top:6px">Afinidades simbólicas, para disfrutar: no son una regla.</p>';})()+
+  '<p class="dato"><b>¿Sabías?</b> El análisis de color por estaciones se hizo famoso con el libro <i>Color Me Beautiful</i>, de Carole Jackson, en 1980. El sistema de 12 estaciones divide cada estación en tres, y la tuya se define por '+s.k+'.</p>'+
+  '<h3>Tus colores</h3><div class="pal">'+s.p.map(sw).join('')+'</div>'+
+  '<h3>Tus neutros</h3><div class="pal4">'+s.u.map(sw).join('')+'</div>'+
+  '<h3>Mejor lejos de la cara</h3><div class="pal4 no">'+s.v.map(sw).join('')+'</div>'+
+  '<h3>Para ellas</h3><p class="tx">'+e.ellas+'</p><h3>Para ellos</h3><p class="tx">'+e.ellos+'</p>'+
+  '<div class="row"><button class="btn" data-g="prenda">Revisar una prenda</button><button class="btn ghost" data-g="test">Repetir el test</button></div>'+
+  '<div class="promo"><img class="cvi" src="libro.jpg" alt="Tapa de la guía Tus colores y tu estilo"><div><b>Llevá tu paleta al placard</b><small>La guía de Romina trae ejercicios, 6 estilos y básicos para ella y para él.</small><br><a href="'+WEBTIENDA+'" target="_blank" rel="noopener">Conocer la guía · $9.000</a></div></div>'+
+  '<a class="wacta" target="_blank" rel="noopener" href="'+waLink('Hola Romina, hice el test en la app Mis Colores y me dio '+s.n+'. Quiero la colorimetría en persona.')+'"><b>¿Querés confirmarlo con telas, en persona?</b><span>Escribile a Romina por WhatsApp</span></a>'+
+  '<p class="fine">Resultado orientativo. Si quedaste entre dos estaciones, probá las dos paletas frente al espejo. El análisis en persona, con telas, es el más preciso.</p>';bindG(o);
+  var cb=$('cardb');if(cb){cb.addEventListener('click',function(){var fr=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('italic 600 40px Fraunces'),document.fonts.load('600 40px "Instrument Sans"')]).catch(function(){}):Promise.resolve();fr.then(function(){var c=card(s,e);c.toBlob(function(b){var fn='Mi estacion de color - '+s.n+'.png';
+    function show(){var u=c.toDataURL('image/png'),bx=$('cardv');if(!bx){bx=document.createElement('div');bx.id='cardv';bx.className='card';cb.parentNode.insertAdjacentElement('afterend',bx);}
+      bx.innerHTML='<p class="tx" style="margin:0 0 10px"><b>Tu tarjeta está lista.</b> Mantené apretada la imagen y elegí Guardar imagen. Después la subís a tus historias.</p><img alt="Tu tarjeta de estación de color" style="width:100%;border-radius:14px;display:block">';bx.querySelector('img').src=u;bx.scrollIntoView({behavior:'smooth',block:'start'});}
+    if(!b){show();return;}var file=null;try{file=new File([b],fn,{type:'image/png'});}catch(_){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Mi estación de color'}).catch(function(err){if(!err||err.name!=='AbortError'){show();}});}
+    else{try{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}catch(_){}show();}},'image/png');});});}}
+function bindG(o){o.querySelectorAll('[data-g]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.g);});});}
+function cap(t){return t?t.charAt(0).toUpperCase()+t.slice(1):'—';}
+function mini(){var s=sub(),m=$('mini');if(!s){m.innerHTML='';return;}m.innerHTML='<div class="res-mini"><span class="kick" style="color:#FFC2DB">Tu paleta</span><h2 style="color:#fff">'+s.n+'</h2><div class="combo">'+s.p.slice(0,8).map(function(x){return '<i style="background:'+x[1]+'"></i>';}).join('')+'</div></div>';}
+mini();journey();
+})();
+</script>
+<script>
+/* ---------- app instalable ---------- */
+(function(){
+  if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  var box=document.getElementById('inst'),btn=document.getElementById('inst-b'),txt=document.getElementById('inst-t'),deferred=null;
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var closed=false;try{closed=localStorage.getItem('rv-inst-x')==='1';}catch(e){}
+  if(standalone||closed||!box){return;}
+  var ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios){txt.innerHTML=/CriOS|FxiOS|EdgiOS/.test(ua)?'Abrila en <b>Safari</b>, tocá Compartir y elegí <b>Agregar a inicio</b>.':'Tocá <b>Compartir</b> (el cuadrado con la flecha) y elegí <b>Agregar a inicio</b>.';box.hidden=false;}
+  window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();deferred=ev;btn.hidden=false;box.hidden=false;});
+  btn.addEventListener('click',function(){if(!deferred){return;}deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.hidden=true;});});
+  window.addEventListener('appinstalled',function(){box.hidden=true;});
+  document.getElementById('inst-x').addEventListener('click',function(){box.hidden=true;try{localStorage.setItem('rv-inst-x','1');}catch(e){}});
+})();
+</script>
+</body>
+</html>

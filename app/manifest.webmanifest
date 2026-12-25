@@ -1,0 +1,21 @@
+{
+  "name": "Mis Colores · Romina Venti",
+  "short_name": "Mis Colores",
+  "description": "App gratuita de colorimetría de Romina Venti: test de color, análisis del tono de piel con una foto y revisión de prendas con la cámara.",
+  "lang": "es-AR",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F0E8",
+  "theme_color": "#1E1715",
+  "categories": ["lifestyle", "beauty", "shopping"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
