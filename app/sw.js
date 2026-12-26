@@ -1,6 +1,6 @@
 /* Mis Colores · service worker: guarda la app para usarla sin conexión.
    Cuando cambies cualquier archivo, subí el número de VERSION para que los celulares bajen la nueva. */
-var VERSION = 'mis-colores-v1';
+var VERSION = 'mis-colores-v2';
 var FILES = [
   './',
   'index.html',

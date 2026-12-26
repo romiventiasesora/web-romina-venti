@@ -135,6 +135,17 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
 .inst b{display:block;font-size:15.5px}.inst small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35}
 .inst .btn{padding:10px 16px;font-size:14px;margin-left:auto;flex:none}
 .inst .x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 0 0 4px;flex:none}
+.ios{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;max-width:520px;margin:0 auto;background:#1E1715;color:#F6F0E8;border-radius:20px;padding:14px 16px 14px;box-shadow:0 12px 30px rgba(30,23,21,.35);animation:in .35s both}
+.ios .hd{display:flex;align-items:center;gap:10px}
+.ios .hd img{width:38px;height:38px;border-radius:10px;flex:none}
+.ios .hd b{font-size:15.5px;line-height:1.25}
+.ios .x{margin-left:auto;border:0;background:none;color:#F6F0E8;opacity:.75;font-size:22px;line-height:1;cursor:pointer;padding:2px 2px 2px 8px;flex:none}
+.ios ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.ios li{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.3}
+.ios li em{flex:none;width:22px;height:22px;border-radius:50%;background:#E0206F;color:#fff;font-style:normal;font-weight:700;font-size:12.5px;display:grid;place-items:center}
+.ios li svg{width:22px;height:22px;flex:none;color:#FF8FBF;vertical-align:middle}
+.ios small{display:block;margin-top:8px;font-size:12.5px;opacity:.75}
+.ios .cp{margin-top:10px;width:100%;border:0;border-radius:999px;padding:11px 16px;background:#E0206F;color:#fff;font-weight:700;font-size:14.5px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -205,6 +216,19 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
   <div id="pal-out"></div>
 </section>
 </main>
+<div class="ios" id="ios" role="dialog" aria-label="Cómo instalar Mis Colores en iPhone" hidden>
+  <div class="hd"><img src="icons/icon-192.png" alt=""><b id="ios-h">Instalá Mis Colores en tu iPhone</b><button class="x" type="button" id="ios-x" aria-label="Cerrar">×</button></div>
+  <ol id="ios-safari">
+    <li><em>1</em><span>Tocá <b>Compartir</b></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg></li>
+    <li><em>2</em><span>Elegí <b>Agregar a inicio</b></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></li>
+    <li><em>3</em><span>Tocá <b>Agregar</b></span></li>
+  </ol>
+  <small id="ios-n">Si no ves Compartir, tocá primero los tres puntitos (···) de Safari.</small>
+  <div id="ios-other" hidden>
+    <p style="margin:8px 0 0;font-size:14.5px;line-height:1.35">Para instalarla, abrí esta página en <b>Safari</b>. <span id="ios-how"></span></p>
+    <button class="cp" type="button" id="ios-cp">Copiar el link</button>
+  </div>
+</div>
 <nav class="nav" aria-label="Secciones">
   <button data-go="inicio" aria-current="page"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></i>Inicio</button>
   <button data-go="test"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.1L19.5 9l-4 3.7 1.1 5.3L12 15.3 7.4 18l1.1-5.3-4-3.7 5.3-.9z"/></svg></i>Test</button>
@@ -415,6 +439,25 @@ mini();journey();
 </script>
 <script>
 /* ---------- app instalable ---------- */
+function iosSheet(ua){
+  var el=document.getElementById('ios');if(!el){return;}
+  var x=false;try{x=localStorage.getItem('rv-ios-x')==='1';}catch(e){}
+  if(x){return;}
+  var inApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Twitter|LinkedInApp|GSA\//.test(ua);
+  var other=/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
+  var safari=/Safari\//.test(ua)&&!inApp&&!other;
+  if(!safari){
+    document.getElementById('ios-h').textContent='Para instalar Mis Colores, usá Safari';
+    document.getElementById('ios-safari').hidden=true;document.getElementById('ios-n').hidden=true;document.getElementById('ios-other').hidden=false;
+    document.getElementById('ios-how').innerHTML=inApp?'Tocá los tres puntitos (···) de arriba y elegí <b>Abrir en el navegador</b>, o copiá el link y pegalo en Safari.':'Copiá el link y pegalo en Safari.';
+    var cp=document.getElementById('ios-cp');
+    cp.addEventListener('click',function(){var u=location.href.split('#')[0];
+      function ok(){cp.textContent='Link copiado. Pegalo en Safari';}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt('Copiá este link:',u);});}else{prompt('Copiá este link:',u);}});
+  }
+  document.getElementById('ios-x').addEventListener('click',function(){el.hidden=true;try{localStorage.setItem('rv-ios-x','1');}catch(e){}});
+  el.hidden=false;
+}
 (function(){
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
   var box=document.getElementById('inst'),btn=document.getElementById('inst-b'),txt=document.getElementById('inst-t'),deferred=null;
@@ -423,7 +466,7 @@ mini();journey();
   if(standalone||closed||!box){return;}
   var ua=navigator.userAgent||'';
   var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(ios){txt.innerHTML=/CriOS|FxiOS|EdgiOS/.test(ua)?'Abrila en <b>Safari</b>, tocá Compartir y elegí <b>Agregar a inicio</b>.':'Tocá <b>Compartir</b> (el cuadrado con la flecha) y elegí <b>Agregar a inicio</b>.';box.hidden=false;}
+  if(ios){iosSheet(ua);return;}
   window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();deferred=ev;btn.hidden=false;box.hidden=false;});
   btn.addEventListener('click',function(){if(!deferred){return;}deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.hidden=true;});});
   window.addEventListener('appinstalled',function(){box.hidden=true;});
