@@ -135,6 +135,16 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
 .inst b{display:block;font-size:15.5px}.inst small{display:block;color:var(--mut);font-size:13.5px;line-height:1.35}
 .inst .btn{padding:10px 16px;font-size:14px;margin-left:auto;flex:none}
 .inst .x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:0 0 0 4px;flex:none}
+.pf{margin-top:16px;background:#fff;border:1.5px solid var(--pink);border-radius:20px;padding:16px}
+.pf b{display:block;font-family:var(--serif);font-size:21px;line-height:1.15}
+.pf p{font-size:14.5px;color:var(--mut);margin-top:4px}
+.pf label{display:block;margin-top:12px;font-size:13px;font-weight:700;color:var(--ink)}
+.pf input[type=text],.pf input[type=email]{display:block;width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:#FFFBF8;color:var(--ink)}
+.pf input:focus{outline:2px solid var(--pink);outline-offset:1px;border-color:transparent}
+.pf .btn{margin-top:14px;width:100%}
+.pf small{display:block;margin-top:10px;font-size:12.5px;color:var(--mut);line-height:1.4}
+.pf .ok{margin-top:8px;font-weight:700;color:var(--ok)}.pf .err{margin-top:8px;font-weight:700;color:var(--no)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .ios{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:7;max-width:520px;margin:0 auto;background:#1E1715;color:#F6F0E8;border-radius:20px;padding:14px 16px 14px;box-shadow:0 12px 30px rgba(30,23,21,.35);animation:in .35s both}
 .ios .hd{display:flex;align-items:center;gap:10px}
 .ios .hd img{width:38px;height:38px;border-radius:10px;flex:none}
@@ -214,6 +224,22 @@ h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
 <!-- PALETA -->
 <section class="view" id="v-paleta">
   <div id="pal-out"></div>
+  <form class="pf" id="pf" name="mi-paleta" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="mi-paleta">
+    <p class="hp"><label>No completar <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="estacion" id="pf-est">
+    <input type="hidden" name="origen" id="pf-org">
+    <div id="pf-body">
+      <b>¿Querés tu paleta por mail?</b>
+      <p>Dejame tu nombre y tu mail y te la mando, con ideas para usarla. Es opcional.</p>
+      <label for="pf-n">Tu nombre</label><input type="text" id="pf-n" name="nombre" autocomplete="given-name" required maxlength="80">
+      <label for="pf-e">Tu mail</label><input type="email" id="pf-e" name="email" autocomplete="email" required maxlength="120">
+      <button class="btn" type="submit" id="pf-b">Mandame mi paleta</button>
+      <small>Tus datos los usa solo Romina Venti para mandarte tu paleta. No se comparten con nadie. Solo se envían tu nombre, tu mail y tu estación: las fotos nunca salen de tu teléfono.</small>
+    </div>
+    <p class="ok" id="pf-ok" hidden>Listo. Romina te va a mandar tu paleta a tu mail.</p>
+    <p class="err" id="pf-err" hidden>No se pudo enviar. Revisá tu conexión y probá de nuevo.</p>
+  </form>
 </section>
 </main>
 <div class="ios" id="ios" role="dialog" aria-label="Cómo instalar Mis Colores en iPhone" hidden>
@@ -253,6 +279,8 @@ var WEBTIENDA='../#la-tienda';   /* link a la guía en la tienda de tu web */
 var WA='5491134361011';        /* WhatsApp de Romina, sin + ni espacios */
 /* ===================================================== */
 var APPURL=location.origin+location.pathname.replace(/index\.html$/,'');
+function gcEvent(n){try{if(window.goatcounter&&window.goatcounter.count){window.goatcounter.count({path:n,title:n,event:true});}}catch(e){}}
+var ORIGEN=(function(){var o='';try{var q=new URLSearchParams(location.search);o=q.get('utm_source')||q.get('ref')||q.get('source')||'';if(o){localStorage.setItem('rv-origen',o);}else{o=localStorage.getItem('rv-origen')||'';}}catch(e){}return o||'directo';})();
 function card(s,e){var c=document.createElement('canvas');c.width=1080;c.height=1920;var x=c.getContext('2d');
   x.fillStyle=e.bg&&e.bg.indexOf('gradient')<0?e.bg:'#2A1220';x.fillRect(0,0,1080,1920);
   var g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=g;x.fillRect(0,0,1080,1920);
@@ -300,7 +328,7 @@ function decide(temp,depth,inten){var w=temp==='cálida';
   if(inten==='brillante'){return w?'Primavera Brillante':'Invierno Brillante';}
   if(inten==='suave'){return w?'Otoño Suave':'Verano Suave';}
   return w?'Primavera Cálida':'Verano Frío';}
-function setResult(src){ST.sub=decide(ST.temp,ST.depth,ST.inten);ST.src=src;save();}
+function setResult(src){ST.sub=decide(ST.temp,ST.depth,ST.inten);ST.src=src;save();gcEvent(src==='foto'?'resultado-con-foto':'resultado-del-test');}
 /* ---------- test ---------- */
 var Q=[
  {k:'temp',h:'Tu <em>temperatura.</em>',q:'Mirá las venas de tu muñeca con luz natural. ¿De qué color se ven?',o:['Verdosas u oliva','Azuladas o violetas','No lo distingo']},
@@ -402,14 +430,14 @@ function gDraw(){var o=$('g-out');o.innerHTML='';if(!sub()){needMsg();var w=docu
 /* ---------- paleta ---------- */
 function sw(x,cls){return '<div style="background:'+x[1]+';color:'+txt(x[1])+'">'+x[0]+'</div>';}
 function waLink(t){return 'https://wa.me/'+WA+'?text='+encodeURIComponent(t);}
-function drawPal(){var o=$('pal-out'),s=sub();if(!s){o.innerHTML='<span class="kick">Mi paleta</span><h1>Todavía no <em>tenés paleta.</em></h1><p class="lead">Hacé el test de color o el análisis de piel para descubrirla.</p><div class="row"><button class="btn" data-g="test">Hacer el test</button><button class="btn ghost" data-g="piel">Usar una foto</button></div>';bindG(o);return;}
+function drawPal(){var o=$('pal-out'),s=sub(),pf=$('pf');if(pf){$('v-paleta').appendChild(pf);pf.hidden=true;}if(!s){o.innerHTML='<span class="kick">Mi paleta</span><h1>Todavía no <em>tenés paleta.</em></h1><p class="lead">Hacé el test de color o el análisis de piel para descubrirla.</p><div class="row"><button class="btn" data-g="test">Hacer el test</button><button class="btn ghost" data-g="piel">Usar una foto</button></div>';bindG(o);return;}
   var e=EST[s.e];if(!ST.seen){ST.seen=true;save();}var sw2=SPW[s.e]||['',''];
   o.innerHTML='<span class="kick">Mi paleta · '+(ST.src==='foto'?'según tu foto':'según tu test')+'</span>'+
   '<div class="hero" style="background:'+e.bg+';color:'+e.ink+'"><span class="kick" style="color:'+e.acc+'">'+s.e+' · '+e.sub+'</span><h2>'+s.n+'</h2><p class="tx">Lo que más te define: '+s.k+'. '+s.r+'</p>'+
   '<div class="kv"><div><b>Temperatura</b><span>'+cap(ST.temp)+(ST.neutral?' (neutra)':'')+'</span></div><div><b>Profundidad</b><span>'+cap(ST.depth)+'</span></div><div><b>Intensidad</b><span>'+cap(ST.inten)+'</span></div><div><b>Metales</b><span>'+s.m+'</span></div></div></div>'+
-  '<a class="wacta" target="_blank" rel="noopener" href="'+waLink('Hola Romina, hice el test en Mis Colores y me salió '+s.n+'. Quiero saber más.')+'"><b>Contale a Romina tu resultado</b><span>Escribile por WhatsApp: '+s.n+'</span></a>'+
+  '<a class="wacta" target="_blank" rel="noopener" href="'+waLink('Hola Romina, hice el test en Mis Colores y me salió '+s.n+'. Quiero saber más.')+'"><b>Contale a Romina tu resultado</b><span>Escribile por WhatsApp: '+s.n+'</span></a><div id="pf-slot"></div>'+
   '<div class="sp"><small>Tu superpoder</small><p>'+sw2[0]+'</p><div class="im">'+sw2[1]+'</div></div>'+
-  '<div class="shr"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Me salió '+s.n+' en Mis Colores: la misma estación que suelen asignarle a '+XTRA[s.e].ce[0]+' y '+XTRA[s.e].ce[1]+'. '+sw2[0]+' ¿Cuál es la tuya? Test gratis: '+APPURL)+'">Compartir por WhatsApp</a><button class="c" type="button" id="cardb">Guardar mi tarjeta para historias</button></div>'+
+  '<div class="shr"><a class="w" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Me salió '+s.n+' en Mis Colores: la misma estación que suelen asignarle a '+XTRA[s.e].ce[0]+' y '+XTRA[s.e].ce[1]+'. '+sw2[0]+' ¿Cuál es la tuya? Test gratis: '+APPURL+'?utm_source=whatsapp&utm_campaign=compartido')+'">Compartir por WhatsApp</a><button class="c" type="button" id="cardb">Guardar mi tarjeta para historias</button></div>'+
   (function(){var x=XTRA[s.e];var cols=['#E0206F','#6D2E46','#C2186E'];return '<h3>Tu estación, como la de...</h3><div class="cel">'+x.ce.map(function(c,i){return '<div><em style="background:'+s.p[i*3][1]+'">'+c.split(' ').map(function(w){return w[0];}).join('')+'</em><b>'+c+'</b></div>';}).join('')+'</div><p class="fine" style="margin-top:6px">Celebridades que los analistas de color suelen ubicar en '+s.e+'.</p>'+
    '<h3>Tu estación más allá de la ropa</h3><div class="xg">'+
    '<div class="xc"><i style="background:'+s.p[0][1]+'"></i><small>Afinidad astral</small><b>'+x.el+'</b><span>'+x.sg+'. '+x.at+'</span></div>'+
@@ -425,7 +453,8 @@ function drawPal(){var o=$('pal-out'),s=sub();if(!s){o.innerHTML='<span class="k
   '<div class="promo"><img class="cvi" src="libro.jpg" alt="Tapa de la guía Tus colores y tu estilo"><div><b>Llevá tu paleta al placard</b><small>La guía de Romina trae ejercicios, 6 estilos y básicos para ella y para él.</small><br><a href="'+WEBTIENDA+'" target="_blank" rel="noopener">Conocer la guía · $9.000</a></div></div>'+
   '<a class="wacta" target="_blank" rel="noopener" href="'+waLink('Hola Romina, hice el test en la app Mis Colores y me dio '+s.n+'. Quiero la colorimetría en persona.')+'"><b>¿Querés confirmarlo con telas, en persona?</b><span>Escribile a Romina por WhatsApp</span></a>'+
   '<p class="fine">Resultado orientativo. Si quedaste entre dos estaciones, probá las dos paletas frente al espejo. El análisis en persona, con telas, es el más preciso.</p>';bindG(o);
-  var cb=$('cardb');if(cb){cb.addEventListener('click',function(){var fr=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('italic 600 40px Fraunces'),document.fonts.load('600 40px "Instrument Sans"')]).catch(function(){}):Promise.resolve();fr.then(function(){var c=card(s,e);c.toBlob(function(b){var fn='Mi estacion de color - '+s.n+'.png';
+  if(pf){$('pf-slot').appendChild(pf);pf.hidden=false;$('pf-est').value=s.n;$('pf-org').value=ORIGEN;var sent=!!ST.sentFor&&ST.sentFor===s.n;$('pf-body').hidden=sent;$('pf-ok').hidden=!sent;$('pf-err').hidden=true;}
+  var cb=$('cardb');if(cb){cb.addEventListener('click',function(){var fr=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('italic 600 40px Fraunces'),document.fonts.load('600 40px "Instrument Sans"')]).catch(function(){}):Promise.resolve();fr.then(function(){var c=card(s,e);c.toBlob(function(b){gcEvent('tarjeta-guardada');var fn='Mi estacion de color - '+s.n+'.png';
     function show(){var u=c.toDataURL('image/png'),bx=$('cardv');if(!bx){bx=document.createElement('div');bx.id='cardv';bx.className='card';cb.parentNode.insertAdjacentElement('afterend',bx);}
       bx.innerHTML='<p class="tx" style="margin:0 0 10px"><b>Tu tarjeta está lista.</b> Mantené apretada la imagen y elegí Guardar imagen. Después la subís a tus historias.</p><img alt="Tu tarjeta de estación de color" style="width:100%;border-radius:14px;display:block">';bx.querySelector('img').src=u;bx.scrollIntoView({behavior:'smooth',block:'start'});}
     if(!b){show();return;}var file=null;try{file=new File([b],fn,{type:'image/png'});}catch(_){}
@@ -435,6 +464,11 @@ function bindG(o){o.querySelectorAll('[data-g]').forEach(function(b){b.addEventL
 function cap(t){return t?t.charAt(0).toUpperCase()+t.slice(1):'—';}
 function mini(){var s=sub(),m=$('mini');if(!s){m.innerHTML='';return;}m.innerHTML='<div class="res-mini"><span class="kick" style="color:#FFC2DB">Tu paleta</span><h2 style="color:#fff">'+s.n+'</h2><div class="combo">'+s.p.slice(0,8).map(function(x){return '<i style="background:'+x[1]+'"></i>';}).join('')+'</div></div>';}
 mini();journey();
+(function(){var f=$('pf');if(!f){return;}f.addEventListener('submit',function(ev){ev.preventDefault();var b=$('pf-b');b.disabled=true;b.textContent='Enviando…';$('pf-err').hidden=true;
+  fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()})
+  .then(function(r){if(!r.ok){throw new Error('http '+r.status);}ST.sentFor=$('pf-est').value;save();$('pf-body').hidden=true;$('pf-ok').hidden=false;gcEvent('formulario-paleta-enviado');})
+  .catch(function(){$('pf-err').hidden=false;})
+  .then(function(){b.disabled=false;b.textContent='Mandame mi paleta';});});})();
 })();
 </script>
 <script>
@@ -469,9 +503,11 @@ function iosSheet(ua){
   if(ios){iosSheet(ua);return;}
   window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();deferred=ev;btn.hidden=false;box.hidden=false;});
   btn.addEventListener('click',function(){if(!deferred){return;}deferred.prompt();deferred.userChoice.then(function(){deferred=null;box.hidden=true;});});
-  window.addEventListener('appinstalled',function(){box.hidden=true;});
+  window.addEventListener('appinstalled',function(){box.hidden=true;gcEvent('app-instalada');});
   document.getElementById('inst-x').addEventListener('click',function(){box.hidden=true;try{localStorage.setItem('rv-inst-x','1');}catch(e){}});
 })();
 </script>
+<!-- Contador de visitas gratuito (GoatCounter): sin cookies, no pide datos -->
+<script data-goatcounter="https://rominaventi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
